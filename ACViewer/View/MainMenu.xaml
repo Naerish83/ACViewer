@@ -39,6 +39,11 @@
                         <Image Source="../Icons/export-file.png" />
                     </MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="Export _Clothing Base JSON..." Click="ExportClothingBaseJson_Click">
+                    <MenuItem.Icon>
+                        <Image Source="../Icons/export-file.png" />
+                    </MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="E_xport" Click="Export_Click">
                     <MenuItem.Icon>
                         <Image Source="../Icons/export-file.png" />

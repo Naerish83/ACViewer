@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -6,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 using Microsoft.Win32;
+using Forms = System.Windows.Forms;
 
 using ACE.DatLoader;
 using ACE.DatLoader.Entity;
@@ -15,6 +17,7 @@ using ACViewer.Config;
 using ACViewer.Data;
 using ACViewer.Enum;
 using ACViewer.Render;
+using ACViewer.Export;
 using ACViewer; // for FileExport
 
 namespace ACViewer.View
@@ -184,6 +187,36 @@ namespace ACViewer.View
                 FileExport.ExportSound(selectedFileID, saveFilename);
             else
                 FileExport.ExportRaw(DatType.Portal, selectedFileID, saveFilename);
+        }
+
+        private void ExportClothingBaseJson_Click(object sender, RoutedEventArgs e)
+        {
+            if (DatManager.PortalDat == null)
+            {
+                MessageBox.Show("Load DAT files before exporting clothing base data.", "Clothing Base Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            using (var dialog = new Forms.FolderBrowserDialog())
+            {
+                dialog.Description = "Select an output folder for ClothingBase JSON export";
+                dialog.ShowNewFolderButton = true;
+
+                if (dialog.ShowDialog() != Forms.DialogResult.OK || string.IsNullOrWhiteSpace(dialog.SelectedPath))
+                    return;
+
+                try
+                {
+                    var summary = ClothingBaseExporter.Export(dialog.SelectedPath, ClothingExportFilter.All, message => MainWindow.Status.WriteLine(message));
+                    MainWindow.Status.WriteLine($"Exported {summary.ExportedCount} clothing base entries to {summary.OutputFolder} (skipped {summary.SkippedCount}).");
+                    MessageBox.Show($"Exported {summary.ExportedCount} clothing bases to {summary.OutputFolder}.", "Clothing Base Export", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MainWindow.Status.WriteLine(ex.Message);
+                    MessageBox.Show($"Export failed: {ex.Message}", "Clothing Base Export", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         public static void ReadDATFile(string filename)
